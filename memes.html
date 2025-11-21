@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$BOB Memes</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000000'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="memes-page">
+  <!-- Animated Stars Background -->
+  <div class="presale-stars">
+    <div class="presale-star star-1"></div>
+    <div class="presale-star star-2"></div>
+    <div class="presale-star star-3"></div>
+    <div class="presale-star star-4"></div>
+    <div class="presale-star star-5"></div>
+    <div class="presale-star star-6"></div>
+    <div class="presale-star star-7"></div>
+    <div class="presale-star star-8"></div>
+    <div class="presale-star star-9"></div>
+    <div class="presale-star star-10"></div>
+    <div class="presale-star star-11"></div>
+    <div class="presale-star star-12"></div>
+    <div class="presale-star star-13"></div>
+    <div class="presale-star star-14"></div>
+    <div class="presale-star star-15"></div>
+  </div>
+
+  <!-- Page Loader -->
+  <div id="page-loader" class="page-loader">
+    <div class="loader-content">
+      <img src="public/images/wheel.png" alt="$BOB" class="loader-wheel" />
+      <div class="loader-bar-container">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header id="main-header" class="sticky-header">
+    <div class="header-content">
+      <a href="index.html" class="logo-section">
+        <img src="public/images/bobtransparent.png" alt="$BOB" class="header-logo" />
+        <span class="logo-text">$BOB</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="checker.html" class="nav-link">Whitelist Checker</a>
+        <a href="presale.html" class="nav-link">Presale</a>
+        <a href="memes.html" class="nav-link active">Memes</a>
+      </nav>
+      <a href="https://discord.com/invite/c637MrkJ8V" target="_blank" rel="noopener noreferrer" class="header-community-btn">Join the Community</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="memes-main">
+    <div class="memes-container">
+      <h1 class="memes-title fade-in-on-scroll">$BOB Memes</h1>
+      <p class="memes-subtitle fade-in-on-scroll">The best memes from the $BOB community. Bobelieve it!</p>
+
+      <div class="memes-toolbar fade-in-on-scroll">
+        <div class="memes-selection-info">
+          <span id="selection-count">0</span> selected
+        </div>
+        <div class="memes-actions">
+          <button id="select-all-btn" class="btn btn-outline btn-small">Select All</button>
+          <button id="deselect-all-btn" class="btn btn-outline btn-small">Deselect All</button>
+          <button id="download-selected-btn" class="btn btn-primary btn-small" disabled>
+            <span class="download-icon">⬇</span> Download Selected
+          </button>
+        </div>
+      </div>
+
+      <div class="memes-gallery fade-in-on-scroll" id="memes-gallery">
+        <!-- Memes will be dynamically loaded -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer id="main-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="public/images/bobtransparent.png" alt="$BOB" class="footer-logo-img" />
+          <span class="footer-logo-text">$BOB</span>
+        </div>
+        <p class="footer-tagline">Bobelieve in something!</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">Social</h4>
+        <div class="footer-social">
+          <a href="https://x.com/DustedBob" target="_blank" rel="noopener noreferrer" class="social-link">Twitter</a>
+          <a href="https://discord.com/invite/c637MrkJ8V" target="_blank" rel="noopener noreferrer" class="social-link">Discord</a>
+          <a href="https://www.dusted.app/" target="_blank" rel="noopener noreferrer" class="social-link">Dusted.chat</a>
+          <a href="https://testnet.nad.fun/tokens/0xb7989D1b543A9bDD5251ae2417b7700F2F654aA0" target="_blank" rel="noopener noreferrer" class="social-link">Testnet</a>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h4 class="footer-heading">Contract</h4>
+        <div class="contract-address" id="contract-address">
+          <code>0x0000...0000</code>
+          <button class="copy-btn" id="copy-contract-btn-footer">Copy</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2025 $BOB. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="parallax.js"></script>
+  <script src="page-loader.js"></script>
+  <script src="memes.js"></script>
+  <script src="script-footer.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$BOB Presale</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000000'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="presale-page">
+  <!-- Animated Stars Background -->
+  <div class="presale-stars">
+    <div class="presale-star star-1"></div>
+    <div class="presale-star star-2"></div>
+    <div class="presale-star star-3"></div>
+    <div class="presale-star star-4"></div>
+    <div class="presale-star star-5"></div>
+    <div class="presale-star star-6"></div>
+    <div class="presale-star star-7"></div>
+    <div class="presale-star star-8"></div>
+    <div class="presale-star star-9"></div>
+    <div class="presale-star star-10"></div>
+    <div class="presale-star star-11"></div>
+    <div class="presale-star star-12"></div>
+    <div class="presale-star star-13"></div>
+    <div class="presale-star star-14"></div>
+    <div class="presale-star star-15"></div>
+  </div>
+
+  <!-- Page Loader -->
+  <div id="page-loader" class="page-loader">
+    <div class="loader-content">
+      <img src="public/images/wheel.png" alt="$BOB" class="loader-wheel" />
+      <div class="loader-bar-container">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header id="main-header" class="sticky-header">
+    <div class="header-content">
+      <a href="index.html" class="logo-section">
+        <img src="public/images/bobtransparent.png" alt="$BOB" class="header-logo" />
+        <span class="logo-text">$BOB</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="checker.html" class="nav-link">Whitelist Checker</a>
+        <a href="presale.html" class="nav-link active">Presale</a>
+        <a href="memes.html" class="nav-link">Memes</a>
+      </nav>
+      <a href="https://discord.com/invite/c637MrkJ8V" target="_blank" rel="noopener noreferrer" class="header-community-btn">Join the Community</a>
+      <button id="header-connect-btn" class="header-connect-btn">Connect Wallet</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="presale-main">
+    <div class="presale-container">
+      <h1 class="presale-title fade-in-on-scroll">$BOB Presale</h1>
+      <p class="presale-subtitle fade-in-on-scroll">Bobelieve in the future of $BOB</p>
+
+      <!-- Presale Status Card -->
+      <div class="presale-status-card fade-in-on-scroll">
+        <div class="status-badge" id="presale-status">Active</div>
+        <div class="status-info">
+          <div class="status-item">
+            <span class="status-label">Start Time</span>
+            <span class="status-value" id="start-time">--:--:--</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">End Time</span>
+            <span class="status-value" id="end-time">--:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presale Stats -->
+      <div class="presale-stats fade-in-on-scroll">
+        <div class="stat-card">
+          <div class="stat-label">Presale Price</div>
+          <div class="stat-value" id="presale-price">0.001 $MON</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Raised</div>
+          <div class="stat-value" id="raised-amount">0 $MON</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Goal</div>
+          <div class="stat-value" id="goal-amount">50 $MON</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Participants</div>
+          <div class="stat-value" id="participants-count">0</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-section fade-in-on-scroll">
+        <div class="progress-label">
+          <span>Presale Progress</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Purchase Section -->
+      <div class="purchase-section fade-in-on-scroll">
+        <div class="purchase-card">
+          <h2 class="purchase-title">Participate in Presale</h2>
+          
+          <div class="purchase-input-group">
+            <label for="purchase-amount">Amount ($MON)</label>
+            <div class="input-wrapper">
+              <input 
+                type="number" 
+                id="purchase-amount" 
+                placeholder="0.0" 
+                min="0.001"
+                step="0.001"
+                autocomplete="off"
+              />
+              <button class="max-btn" id="max-btn">MAX</button>
+            </div>
+          </div>
+
+          <div class="purchase-summary">
+            <div class="summary-row">
+              <span>You will receive:</span>
+              <span id="receive-amount">0 $BOB</span>
+            </div>
+            <div class="summary-row">
+              <span>Rate:</span>
+              <span id="exchange-rate">1 $MON = 1000 $BOB</span>
+            </div>
+          </div>
+
+          <button id="buy-btn" class="buy-button" disabled>
+            Connect Wallet to Buy
+          </button>
+
+          <div class="wallet-info" id="wallet-info" style="display: none;">
+            <div class="wallet-address" id="wallet-address"></div>
+            <div class="wallet-balance">Balance: <span id="wallet-balance">-- $MON</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Your Contribution -->
+      <div class="contribution-section fade-in-on-scroll" id="contribution-section" style="display: none;">
+        <h3 class="contribution-title">Your Contribution</h3>
+        <div class="contribution-card">
+          <div class="contribution-row">
+            <span>Amount Invested</span>
+            <span id="your-invested">0 $MON</span>
+          </div>
+          <div class="contribution-row">
+            <span>$BOB Tokens</span>
+            <span id="your-tokens">0 $BOB</span>
+          </div>
+          <div class="contribution-row">
+            <span>Claim Status</span>
+            <span id="claim-status" class="claim-status">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presale Info -->
+      <div class="info-section fade-in-on-scroll">
+        <h3 class="info-title">Presale Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <strong>Min Purchase:</strong> 0.001 $MON
+          </div>
+          <div class="info-item">
+            <strong>Max Purchase:</strong> 5 $MON
+          </div>
+          <div class="info-item">
+            <strong>Token Distribution:</strong> After presale ends
+          </div>
+          <div class="info-item">
+            <strong>Vesting:</strong> Immediate unlock
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer id="main-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="public/images/bobtransparent.png" alt="$BOB" class="footer-logo-img" />
+          <span class="footer-logo-text">$BOB</span>
+        </div>
+        <p class="footer-tagline">Bobelieve in something!</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">Social</h4>
+        <div class="footer-social">
+          <a href="https://x.com/DustedBob" target="_blank" rel="noopener noreferrer" class="social-link">Twitter</a>
+          <a href="https://discord.com/invite/c637MrkJ8V" target="_blank" rel="noopener noreferrer" class="social-link">Discord</a>
+          <a href="https://www.dusted.app/" target="_blank" rel="noopener noreferrer" class="social-link">Dusted.chat</a>
+          <a href="https://testnet.nad.fun/tokens/0xb7989D1b543A9bDD5251ae2417b7700F2F654aA0" target="_blank" rel="noopener noreferrer" class="social-link">Testnet</a>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h4 class="footer-heading">Contract</h4>
+        <div class="contract-address" id="contract-address">
+          <code>0x0000...0000</code>
+          <button class="copy-btn" id="copy-contract-btn">Copy</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2025 $BOB. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="presale.js"></script>
+  <script src="parallax.js"></script>
+  <script src="page-loader.js"></script>
+</body>
+</html>
+

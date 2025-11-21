@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishing Presale Eligibility Checker v1.7</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 50%, #20B2AA 50%, #98FB98 100%);
+            overflow: hidden;
+            transition: background 1s ease;
+        }
+        body.blackout {
+            background: #000 !important;
+            color: #fff;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+        #wallet-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #walletInput {
+            padding: 12px;
+            font-size: 16px;
+            width: 300px;
+            max-width: 90vw;
+            border: 2px solid #00BFFF;
+            border-radius: 25px;
+            text-align: center;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.8);
+        }
+        #walletInput::placeholder {
+            color: #666;
+        }
+        #walletInput:disabled {
+            background: rgba(255,255,255,0.5);
+            cursor: not-allowed;
+        }
+        #fishing-setup {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        #fishing-setup svg {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+        #result {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 20px;
+            min-height: 60px;
+            color: #333;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(5px);
+            transition: opacity 0.5s ease;
+        }
+        #result.hidden {
+            opacity: 0;
+        }
+        #fish {
+            font-size: 56px;
+            margin: 0 10px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            background: linear-gradient(45deg, #00BFFF, #1E90FF);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        #blast-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #blast-effect.show {
+            display: flex;
+            opacity: 1;
+        }
+        #blast-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 0 20px #FFD700;
+            animation: blast 1s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes blast {
+            0% { transform: scale(0.5) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFD700;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 1s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: scale(0) translate(0, 0); opacity: 1; }
+            100% { transform: scale(1) translate(var(--dx), var(--dy)); opacity: 0; }
+        }
+        /* Idle gentle bob for bobber - loops until cast */
+        @keyframes idleBob {
+            0%, 100% { transform: matrix(1,0,0,1,231,272.55) translateY(0px); }
+            50% { transform: matrix(1,0,0,1,231,272.55) translateY(-5px); }
+        }
+        /* CodePen anims (unchanged) */
+        @keyframes backWater {
+            0% { transform: matrix(1,0,0,1,-8.25,257.25); animation-timing-function: linear; }
+            68% { transform: matrix(1,0,0,1,-8.25,257.25); animation-timing-function: ease-in-out; }
+            94% { transform: matrix(1,0,0,1,470.85,257.25); animation-timing-function: linear; }
+            100% { transform: matrix(1,0,0,1,470.85,257.25); animation-timing-function: linear; }
+        }
+        @keyframes line {
+            0% { transform: matrix(1,0,0,1,231.2,-399.3); animation-timing-function: linear; }
+            12.67% { transform: matrix(1,0.04,-0.04,1,231.25,186.2); animation-timing-function: linear; }
+            20% { transform: matrix(1,0.06,-0.06,1,231.2,196.15); animation-timing-function: linear; }
+            48% { transform: matrix(1,0.06,-0.06,1,231.2,196.15); animation-timing-function: linear; }
+            53.33% { transform: matrix(1.69,-0.57,0.23,0.67,214,359.25); animation-timing-function: linear; }
+            58.67% { transform: matrix(1.75,-0.33,0.13,0.7,232,273.2); animation-timing-function: linear; }
+            64% { transform: matrix(1.75,-0.33,0.13,0.7,222,284.2); animation-timing-function: linear; }
+            68% { transform: matrix(1.75,-0.33,0.13,0.7,269,272.2); animation-timing-function: linear; }
+            72% { transform: matrix(1.75,-0.33,0.13,0.7,315,272.2); animation-timing-function: linear; }
+            75.33% { transform: matrix(1.75,-0.33,0.13,0.7,348.8,287.3); animation-timing-function: linear; }
+            78.67% { transform: matrix(1.75,-0.33,0.13,0.7,429.3,272.2); animation-timing-function: linear; }
+            84% { transform: matrix(1.75,-0.33,0.13,0.7,624.4,272.2); animation-timing-function: linear; }
+            94% { transform: matrix(1.75,-0.33,0.13,0.7,762.95,272.2); animation-timing-function: linear; }
+            100% { transform: matrix(1.75,-0.33,0.13,0.7,762.95,272.2); animation-timing-function: linear; }
+        }
+        @keyframes foreWater {
+            0% { transform: matrix(1,0,0,1,-8.85,441); animation-timing-function: linear; }
+            68% { transform: matrix(1,0,0,1,-8.85,441); animation-timing-function: ease-in-out; }
+            94% { transform: matrix(1,0,0,1,470.25,441); animation-timing-function: linear; }
+            100% { transform: matrix(1,0,0,1,470.25,441); animation-timing-function: linear; }
+        }
+        @keyframes bobber {
+            0% { transform: matrix(1,0,0,1,231,-76.55); animation-timing-function: ease-in-out; }
+            7.33% { transform: matrix(1,0,0,1,233.4,310.1); animation-timing-function: ease-in-out; }
+            12.67% { transform: matrix(1,0,0,1,231,272.55); animation-timing-function: ease-in-out; }
+            24% { transform: matrix(1,0,0,1,231,281.35); animation-timing-function: ease-in-out; }
+            42% { transform: matrix(1,0,0,1,231,272.55); animation-timing-function: ease-in-out; }
+            48% { transform: matrix(1,0,0,1,231,272.55); animation-timing-function: ease-out; }
+            53.33% { transform: matrix(0.79,0.62,-0.62,0.79,155.5,431); animation-timing-function: ease-in-out; }
+            58.67% { transform: matrix(0.79,0.62,-0.62,0.79,219.35,301.8); animation-timing-function: ease-in-out; }
+            64% { transform: matrix(0.79,0.62,-0.62,0.79,183.4,340.2); animation-timing-function: ease-in-out; }
+            68% { transform: matrix(0.79,0.62,-0.62,0.79,231.15,317.9); animation-timing-function: ease-in-out; }
+            75.33% { transform: matrix(0.79,0.62,-0.62,0.79,306.15,340.2); animation-timing-function: ease-in-out; }
+            78.67% { transform: matrix(0.79,0.62,-0.62,0.79,395.1,319.15); animation-timing-function: ease-out; }
+            94% { transform: matrix(0.79,0.62,-0.62,0.79,720.7,325.35); animation-timing-function: ease-in-out; }
+            100% { transform: matrix(0.79,0.62,-0.62,0.79,720.7,325.35); animation-timing-function: ease-in-out; }
+        }
+        @keyframes rippleFront {
+            0% { transform: matrix(0.7,0,0,0.7,233.4,283.2); opacity: 0; animation-timing-function: linear; }
+            5.33% { transform: matrix(0.7,0,0,0.7,233.4,283.2); opacity: 0; animation-timing-function: ease-in; }
+            12% { transform: matrix(1.3,0,0,1.3,233.4,283.1); opacity: 0.28125; animation-timing-function: ease-out; }
+            20% { transform: matrix(1.55,0,0,1.55,233.4,283.05); opacity: 0; animation-timing-function: linear; }
+            48.67% { transform: matrix(0.7,0,0,0.7,233.4,283.2); opacity: 0; animation-timing-function: ease-in; }
+            51.33% { transform: matrix(1.3,0,0,1.3,233.4,283.1); opacity: 0.28125; animation-timing-function: ease-out; }
+            54% { transform: matrix(1.55,0,0,1.55,233.4,283.05); opacity: 0; animation-timing-function: linear; }
+            63.33% { transform: matrix(0.7,0,0,0.7,233.4,283.2); opacity: 0; animation-timing-function: ease-in; }
+            68% { transform: matrix(1.3,0,0,1.3,245.9,283.1); opacity: 0.28125; animation-timing-function: ease-out; }
+            72% { transform: matrix(1.55,0,0,1.55,258.4,283.05); opacity: 0; animation-timing-function: linear; }
+            76% { transform: matrix(0.7,0,0,0.7,358.4,283.2); opacity: 0; animation-timing-function: ease-in; }
+            78.67% { transform: matrix(1.3,0,0,1.3,408.4,283.1); opacity: 0.28125; animation-timing-function: ease-out; }
+            81.33% { transform: matrix(1.55,0,0,1.55,387.5,283.05); opacity: 0; animation-timing-function: linear; }
+            100% { transform: matrix(1.55,0,0,1.55,387.5,283.05); opacity: 0; animation-timing-function: linear; }
+        }
+        @keyframes rippleBack {
+            0% { transform: matrix(0.7,0,0,0.7,233.4,281.25); opacity: 0; animation-timing-function: linear; }
+            5.33% { transform: matrix(0.7,0,0,0.7,233.4,281.25); opacity: 0; animation-timing-function: ease-in; }
+            12% { transform: matrix(1.3,0,0,1.3,233.4,279.5); opacity: 0.28125; animation-timing-function: ease-out; }
+            20% { transform: matrix(1.55,0,0,1.55,233.4,278.7); opacity: 0; animation-timing-function: linear; }
+            48.67% { transform: matrix(0.7,0,0,0.7,233.4,281.25); opacity: 0; animation-timing-function: ease-in; }
+            51.33% { transform: matrix(1.3,0,0,1.3,233.4,279.5); opacity: 0.28125; animation-timing-function: ease-out; }
+            54% { transform: matrix(1.55,0,0,1.55,233.4,278.7); opacity: 0; animation-timing-function: linear; }
+            63.33% { transform: matrix(0.7,0,0,0.7,233.4,281.25); opacity: 0; animation-timing-function: ease-in; }
+            68% { transform: matrix(1.3,0,0,1.3,245.9,279.5); opacity: 0.28125; animation-timing-function: ease-out; }
+            72% { transform: matrix(1.55,0,0,1.55,258.4,278.7); opacity: 0; animation-timing-function: linear; }
+            76% { transform: matrix(0.7,0,0,0.7,358.4,281.25); opacity: 0; animation-timing-function: ease-in; }
+            78.67% { transform: matrix(1.3,0,0,1.3,408.4,279.5); opacity: 0.28125; animation-timing-function: ease-out; }
+            81.33% { transform: matrix(1.55,0,0,1.55,387.45,278.7); opacity: 0; animation-timing-function: linear; }
+            100% { transform: matrix(1.55,0,0,1.55,387.45,278.7); opacity: 0; animation-timing-function: linear; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Wallet Checker v1.7 🎣</h1>
+    <div id="wallet-section">
+        <input type="text" id="walletInput" placeholder="Enter wallet address (0x...)" maxlength="42" value="0x000000000000000000000000000000000000dEa1">
+        <button id="connectBtn">Cast Line & Check!</button>
+    </div>
+    <div id="fishing-setup">
+        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="none" x="0px" y="0px" width="600px" height="600px" viewBox="0 0 600 600">
+            <defs>
+                <g id="Layer7_0_FILL">
+                    <path fill="#FFFFFF" stroke="none" d="M 304.8 216.2 L 304.8 260.6 -0.45 260.6 -0.45 599.3 604.2 599.3 604.2 216.2 304.8 216.2 Z"/>
+                </g>
+                <g id="backWater_0_Layer0_0_FILL">
+                    <path fill="#6CB5DA" stroke="none" d="M 612.45 -45.2 L -612.45 -45.2 -612.45 22.85 163.35 22.85 Q 238.65 67.6 322.4 22.85 L 612.45 22.85 612.45 -45.2 Z"/>
+                </g>
+                <g id="rippleBack_0_Layer0_0_FILL">
+                    <path fill="#FFFFFF" stroke="none" d="M 0.05 -32.55 Q 42.75 -32.55 72.9 -22.1 99.85 -12.8 102.75 0 L 111.3 0 Q 108.4 -14 78.9 -24.25 46.25 -35.55 0 -35.55 -46.25 -35.55 -78.95 -24.25 -108.4 -14 -111.25 0 L -102.65 0 Q -99.75 -12.8 -72.85 -22.1 -42.65 -32.55 0.05 -32.55 Z"/>
+                </g>
+                <g id="bobber_0_Layer0_0_FILL">
+                    <path fill="#CC3300" stroke="none" d="M -61.6 4.25 Q -62 7.8 -62 11.5 -62 37.2 -43.85 55.35 -27.55 71.65 -5.1 73.35 -2.6 73.5 0 73.5 0.75 73.5 1.5 73.5 26.25 72.95 43.85 55.35 62 37.2 62 11.5 62 7.9 61.65 4.45 6 29.7 -61.6 4.25 M 18 -70 Q 18 -71.45 12.85 -72.5 7.75 -73.5 0.5 -73.5 0.35 -73.5 0.2 -73.5 -6.85 -73.5 -11.9 -72.5 -16.95 -71.45 -17 -70 L -17 -48.3 Q -16.9 -46.9 -11.9 -45.9 -6.75 -44.85 0.5 -44.85 7.75 -44.85 12.85 -45.9 17.4 -46.8 17.95 -48 L 18 -70 Z"/>
+                    <path fill="#FFFFFF" stroke="none" d="M 12.85 -45.9 Q 7.75 -44.85 0.5 -44.85 -6.75 -44.85 -11.9 -45.9 -16.9 -46.9 -17 -48.3 -32.05 -44.15 -43.85 -32.35 -59.4 -16.8 -61.6 4.25 6 29.7 61.65 4.45 59.45 -16.75 43.85 -32.35 32.4 -43.8 17.95 -48 17.4 -46.8 12.85 -45.9 Z"/>
+                </g>
+                <g id="foregroundWater_0_Layer0_0_FILL">
+                    <path fill="#3399CC" fill-opacity="0.7176470588235294" stroke="none" d="M 323 -161.5 Q 239.25 -116.75 163.95 -161.5 L -613.05 -161.5 -613.05 161.55 613.05 161.55 613.05 -161.5 323 -161.5 Z"/>
+                </g>
+                <g id="ripple_0_Layer0_0_FILL">
+                    <path fill="#FFFFFF" stroke="none" d="M -102.65 -3.1 L -111.3 -3.1 Q -111.6 -1.572265625 -111.6 0 -111.6 16 -78.95 27.3 -46.25 38.65 0 38.65 46.25 38.65 78.9 27.3 111.6 16 111.6 0 111.6 -1.572265625 111.25 -3.1 L 102.75 -3.1 Q 103.1 -1.550390625 103.1 0.05 103.1 14.8 72.9 25.25 42.75 35.75 0.05 35.75 -42.65 35.75 -72.85 25.25 -103 14.8 -103 0.05 -103 -1.550390625 -102.65 -3.1 Z"/>
+                </g>
+                <path id="line_0_Layer0_0_1_STROKES" stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M 0 301.85 L 0 2.85 Q 18.35 -61.2 122.15 2.4 243 76.55 368 36.95 370.5 36.15 373 35.35"/>
+            </defs>
+            <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                <use xlink:href="#Layer7_0_FILL"/>
+            </g>
+            <g id="backWater" transform="matrix( 1, 0, 0, 1, -8.25,257.25) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#backWater_0_Layer0_0_FILL"/>
+                </g>
+            </g>
+            <g id="line" transform="matrix( 1, 0, 0, 1, 231.2,-399.3) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#line_0_Layer0_0_1_STROKES"/>
+                </g>
+            </g>
+            <g id="rippleBack" transform="matrix( 0.69610595703125, 0, 0, 0.69610595703125, 233.4,281.25) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#rippleBack_0_Layer0_0_FILL"/>
+                </g>
+            </g>
+            <g id="bobber" transform="matrix( 1, 0, 0, 1, 231,272.55) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#bobber_0_Layer0_0_FILL"/>
+                </g>
+            </g>
+            <g id="foreWater" transform="matrix( 1, 0, 0, 1, -8.85,441) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#foregroundWater_0_Layer0_0_FILL"/>
+                </g>
+            </g>
+            <g id="rippleFront" transform="matrix( 0.69610595703125, 0, 0, 0.69610595703125, 233.4,283.2) ">
+                <g transform="matrix( 1, 0, 0, 1, 0,0) ">
+                    <use xlink:href="#ripple_0_Layer0_0_FILL"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+    <div id="result" class="hidden"></div>
+
+    <div id="blast-effect">
+        <div id="blast-text">WALLET ELIGIBLE! 🎉</div>
+    </div>
+
+    <script>
+        const walletInput = document.getElementById('walletInput');
+        const resultDiv = document.getElementById('result');
+        const connectBtn = document.getElementById('connectBtn');
+        const blastEffect = document.getElementById('blast-effect');
+        const blastText = document.getElementById('blast-text');
+
+        let consecutiveIneligibles = 0;
+        let isCasting = false; // Flag to prevent overlap
+
+        const animatedElements = {
+            backWater: { el: document.getElementById('backWater'), initial: 'matrix(1,0,0,1,-8.25,257.25)', anim: 'backWater' },
+            foreWater: { el: document.getElementById('foreWater'), initial: 'matrix(1,0,0,1,-8.85,441)', anim: 'foreWater' },
+            line: { el: document.getElementById('line'), initial: 'matrix(1,0,0,1,231.2,-399.3)', anim: 'line' },
+            bobber: { el: document.getElementById('bobber'), initial: 'matrix(1,0,0,1,231,272.55)', anim: 'bobber' }, // Visible idle pos
+            rippleFront: { el: document.getElementById('rippleFront'), initial: 'matrix(0.69610595703125,0,0,0.69610595703125,233.4,283.2)', anim: 'rippleFront' },
+            rippleBack: { el: document.getElementById('rippleBack'), initial: 'matrix(0.69610595703125,0,0,0.69610595703125,233.4,281.25)', anim: 'rippleBack' }
+        };
+
+        const fishes = ['🐟', '🐠', '🦈', '🐡', '🐬', '🦐'];
+        function getRandomFish() { return fishes[Math.floor(Math.random() * fishes.length)]; }
+
+        function isValidWallet(address) {
+            return address.startsWith('0x') && address.length === 42 && /^[0-9a-fA-F]+$/.test(address.slice(2));
+        }
+
+        function checkEligibility(wallet) {
+            const normalizedWallet = wallet.toLowerCase().trim();
+            const eligibleWallet = '0x000000000000000000000000000000000000dea1';
+            if (normalizedWallet === eligibleWallet) {
+                return true;
+            }
+            const hash = btoa(wallet).slice(0, 10);
+            const sum = hash.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+            return sum % 2 === 0;
+        }
+
+        function resetToIdle() {
+            // Reset to idle: water gentle flow, bobber at pos with idle bob anim
+            Object.values(animatedElements).forEach(({el, initial}) => {
+                el.style.animation = 'none';
+                el.style.animationPlayState = 'running';
+                el.style.transform = initial;
+            });
+            // Start gentle water flow
+            animatedElements.backWater.el.style.animation = 'backWater 10s linear infinite';
+            animatedElements.foreWater.el.style.animation = 'foreWater 10s linear infinite';
+            // Start idle bob on bobber
+            animatedElements.bobber.el.style.animation = 'idleBob 2s ease-in-out infinite';
+            requestAnimationFrame(() => {
+                Object.values(animatedElements).forEach(({el}) => el.offsetHeight);
+            });
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
+            document.body.classList.remove('blackout');
+            blastEffect.classList.remove('show');
+            document.querySelectorAll('.particle').forEach(p => p.remove());
+            walletInput.disabled = false;
+            connectBtn.disabled = false;
+            connectBtn.textContent = 'Cast Line & Check!';
+            consecutiveIneligibles = 0;
+            isCasting = false;
+        }
+
+        function resetAnimation(callback) {
+            // Full cast reset: everything to start pos
+            Object.values(animatedElements).forEach(({el, initial}) => {
+                el.style.animation = 'none';
+                el.style.animationPlayState = 'running';
+                el.style.transform = initial;
+            });
+            requestAnimationFrame(() => {
+                Object.values(animatedElements).forEach(({el}) => el.offsetHeight);
+                requestAnimationFrame(() => {
+                    Object.values(animatedElements).forEach(({el}) => el.offsetHeight);
+                    if (callback) callback();
+                });
+            });
+            // Clear any idles/gentles
+            Object.values(animatedElements).forEach(({el}) => {
+                if (el.style.animation.includes('idleBob') || el.style.animation.includes('10s')) {
+                    el.style.animation = 'none';
+                }
+            });
+        }
+
+        function startAnimation() {
+            Object.values(animatedElements).forEach(({el, anim}) => {
+                el.style.animation = `${anim} 4.29s linear forwards`;
+            });
+        }
+
+        function createParticles() {
+            const numParticles = 20;
+            for (let i = 0; i < numParticles; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--dy', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.animationDelay = Math.random() * 0.5 + 's';
+                blastEffect.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function showBlast() {
+            blastEffect.classList.add('show');
+            blastText.style.animation = 'none';
+            requestAnimationFrame(() => {
+                blastText.style.animation = 'blast 1s ease-out forwards';
+                createParticles();
+            });
+            setTimeout(() => {
+                blastEffect.classList.remove('show');
+            }, 1500);
+        }
+
+        // Init to idle on load
+        resetToIdle();
+
+        connectBtn.addEventListener('click', () => {
+            if (isCasting) return; // Prevent spam
+            const wallet = walletInput.value.trim();
+            if (!isValidWallet(wallet)) {
+                alert('Enter a valid wallet address (0x... 42 chars)!');
+                return;
+            }
+
+            const isEligible = checkEligibility(wallet);
+            isCasting = true;
+            connectBtn.disabled = true;
+            connectBtn.textContent = 'Casting...';
+            walletInput.disabled = true;
+
+            resetAnimation(() => {
+                resultDiv.innerHTML = '';
+
+                if (consecutiveIneligibles >= 2 && !isEligible) {
+                    resultDiv.innerHTML = `Tough luck... Still not biting. 😔<br>Try a different wallet?`;
+                    resultDiv.classList.remove('hidden');
+                    resultDiv.style.color = '#666';
+                    walletInput.value = '';
+                    consecutiveIneligibles++;
+                    resetToIdle();
+                    return;
+                }
+
+                startAnimation();
+
+                if (!isEligible) {
+                    consecutiveIneligibles++;
+                    // Pause at end of bob phase (48%, ~2s) - bobber stays floating
+                    setTimeout(() => {
+                        Object.values(animatedElements).forEach(({el}) => {
+                            el.style.animationPlayState = 'paused';
+                        });
+                        // Keep bobber idling gently even paused
+                        animatedElements.bobber.el.style.animation = 'idleBob 2s ease-in-out infinite';
+                        resultDiv.innerHTML = `Bad luck... This wallet isn't eligible yet. 😔<br>Wanna try another wallet?`;
+                        resultDiv.classList.remove('hidden');
+                        resultDiv.style.color = '#666';
+                        walletInput.value = '';
+                        resetToIdle(); // Back to full idle after msg
+                    }, 2000);
+                } else {
+                    consecutiveIneligibles = 0;
+                    // Full pull (let run to 100%)
+                    setTimeout(() => {
+                        showBlast();
+                        setTimeout(() => {
+                            const tiers = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+                            const tier = tiers[Math.floor(Math.random() * tiers.length)];
+                            resultDiv.innerHTML = `🎉 Reeled in! Tier: <strong>${tier}</strong> ${getRandomFish()}<br>Presale access unlocked for ${wallet.slice(0,6)}...${wallet.slice(-4)}!`;
+                            resultDiv.classList.remove('hidden');
+                            resultDiv.style.background = 'linear-gradient(45deg, #FFD700, #FFA500)';
+                            walletInput.value = '';
+                            resetToIdle(); // Back to idle post-win
+                        }, 1500);
+                    }, 4290);
+                }
+            });
+        });
+
+        walletInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') connectBtn.click();
+        });
+    </script>
+</body>
+</html>
